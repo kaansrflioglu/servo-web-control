@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Servo Control</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .slider-container {
+            margin: 16px 0;
+            font-size: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type=range] {
+            width: 260px;
+            cursor: pointer;
+        }
+
+        .angle-value {
+            font-weight: 700;
+            color: #2a7ae4;
+            min-width: 50px;
+            text-align: left;
+        }
+
+        #presetButton {
+            margin-top: 25px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #2a7ae4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #presetButton:hover {
+            background-color: #1b5fc2;
+        }
+    </style>
+
+</head>
+
+<body>
+    <h1>4 Servo Motor Control</h1>
+    <div id="sliders">
+        <div class="slider-container">
+            Servo 1:
+            <input type="range" min="0" max="180" step="5" value="85" class="slider" />
+            <span class="angle-value">90°</span>
+        </div>
+        <div class="slider-container">
+            Servo 2:
+            <input type="range" min="0" max="180" step="5" value="95" class="slider" />
+            <span class="angle-value">90°</span>
+        </div>
+        <div class="slider-container">
+            Servo 3:
+            <input type="range" min="0" max="180" step="5" value="90" class="slider" />
+            <span class="angle-value">90°</span>
+        </div>
+        <div class="slider-container">
+            Servo 4:
+            <input type="range" min="0" max="180" step="5" value="95" class="slider" />
+            <span class="angle-value">90°</span>
+        </div>
+
+        <button id="presetButton">Reset</button>
+    </div>
+
+    <script>
+        const socket = io();
+        const sliders = document.querySelectorAll(".slider");
+        const angleTexts = document.querySelectorAll(".angle-value");
+        const presetButton = document.getElementById("presetButton");
+
+        sliders.forEach((slider, i) => {
+            const value = Math.round(slider.value / 5) * 5;
+            slider.value = value;
+            angleTexts[i].textContent = `${value}°`;
+        });
+
+        sliders.forEach((slider, index) => {
+            slider.addEventListener("input", () => {
+                const rounded = Math.round(slider.value / 5) * 5;
+                slider.value = rounded;
+                angleTexts[index].textContent = `${rounded}°`;
+
+                const angles = Array.from(sliders).map(s => Math.round(s.value / 5) * 5);
+                socket.emit("servoData", angles);
+            });
+        });
+
+        presetButton.addEventListener("click", () => {
+            const presetAngles = [85, 95, 90, 95];
+
+            sliders.forEach((slider, i) => {
+                slider.value = presetAngles[i];
+                angleTexts[i].textContent = `${presetAngles[i]}°`;
+            });
+
+            socket.emit("servoData", presetAngles);
+        });
+    </script>
+
+</body>
+
+</html>
